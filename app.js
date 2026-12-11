@@ -163,7 +163,6 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  app: document.querySelector('.app'),
   pads: $('pads'), volume: $('volume'), volumeValue: $('volumeValue'),
   bpm: $('bpm'), bpmValue: $('bpmValue'), metroBtn: $('metroBtn'),
   reverbBtn: $('reverbBtn'), delayBtn: $('delayBtn'), fxAmount: $('fxAmount'),
@@ -243,38 +242,9 @@ function toast(msg) {
   toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1900);
 }
 
-/* ---------- 화면 크기 대응: 패드·버튼 배치는 고정, 글씨만 방향에 맞게 정렬 ---------- */
 /* 화면 방향·크기와 무관하게 항상 4열 × 6행 (왼쪽 단음 12개 · 오른쪽 장단 12개) */
 function padGridPosition(i) {
   return { col: Math.floor(i / 6) + 1, row: (i % 6) + 1 };
-}
-
-/* 앱 전체를 균등하게 축소해 화면에 맞춤 · 패드/버튼의 상대 위치와 크기는 그대로 */
-function fitToScreen() {
-  const app = els.app;
-  if (!app) return;
-  const bodyStyle = getComputedStyle(document.body);
-  const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight);
-  const padY = parseFloat(bodyStyle.paddingTop) + parseFloat(bodyStyle.paddingBottom);
-  const w = app.offsetWidth;
-  const h = app.offsetHeight;
-  if (!w || !h) return;
-  const availW = document.documentElement.clientWidth - padX;
-  const availH = document.documentElement.clientHeight - padY;
-  const scale = Math.min(1, availW / w, availH / h);
-  app.style.transform = `scale(${Math.max(0.25, scale)})`;
-}
-
-/* 가로 방향의 작은 화면에서는 패드·버튼은 그대로 두고 라벨 글씨만 90° 회전 */
-function updateTextRotation() {
-  const landscape = window.innerWidth > window.innerHeight;
-  const smallScreen = window.innerWidth <= 900;
-  document.documentElement.classList.toggle('text-rotated', landscape && smallScreen);
-}
-
-function updateViewport() {
-  updateTextRotation();
-  requestAnimationFrame(fitToScreen);
 }
 
 /* ---------- 패드 렌더 ---------- */
@@ -318,7 +288,6 @@ function renderPads() {
     }
     els.pads.appendChild(pad);
   });
-  requestAnimationFrame(fitToScreen);
 }
 
 function setIntensity(pad, value) {
@@ -652,12 +621,6 @@ els.bpm.addEventListener('input', () => {
   save();
 });
 
-window.addEventListener('resize', updateViewport);
-window.addEventListener('orientationchange', () => {
-  updateViewport();
-  setTimeout(updateViewport, 150);
-});
-
 els.metroBtn.addEventListener('click', toggleMetro);
 els.recBtn.addEventListener('click', toggleRecording);
 els.playRecBtn.addEventListener('click', togglePlayback);
@@ -783,7 +746,6 @@ function applyStateToUI() {
   els.editBtn.setAttribute('aria-pressed', 'false');
   els.pads.classList.remove('editing');
   renderPads();
-  updateViewport();
 }
 
 load();

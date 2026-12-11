@@ -18,18 +18,20 @@
 html, body {
   margin: 0;
   padding: 0;
+  height: 100%;
   background: radial-gradient(1200px 700px at 20% -10%, #2a1c53 0%, var(--bg) 55%);
   color: var(--text);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden; /* 앱 전체를 화면에 맞춰 스케일하므로 스크롤 없음 */
+  overflow: hidden; /* 화면(뷰포트) 100%에 맞추므로 스크롤 없음 */
 }
 
 body {
-  min-height: 100vh;
-  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
-           calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  height: 100vh;
+  height: 100dvh; /* 모바일 주소창이 바뀌어도 실제 보이는 높이에 맞춤 */
+  padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+           calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
 }
 
 button, input, select { font: inherit; }
@@ -38,33 +40,42 @@ button { -webkit-user-select: none; user-select: none; cursor: pointer; }
 
 .app {
   width: 100%;
-  max-width: 900px;
+  height: 100%;
+  max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transform-origin: top center; /* 화면 크기에 따른 균등 스케일 (배치·순서는 그대로) */
+  gap: clamp(6px, 1vh, 12px);
+  min-height: 0; /* 패드 영역이 남는 높이를 정확히 차지하도록 */
 }
 
 /* ---------- 상단 바 ---------- */
 .topbar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: clamp(8px, 1.4vw, 14px);
   flex-wrap: wrap;
-  padding: 12px 14px;
+  padding: clamp(7px, 1.3vh, 12px) clamp(10px, 1.4vw, 14px);
   background: linear-gradient(135deg, rgba(139, 92, 246, .18), rgba(34, 211, 238, .08));
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
 .brand-icon { font-size: 30px; line-height: 1; }
-.brand h1 { margin: 0; font-size: 19px; letter-spacing: -.5px; }
+.brand h1 { margin: 0; font-size: clamp(15px, 2.2vmin, 19px); letter-spacing: -.5px; }
 .brand h1 span { color: var(--accent-2); text-shadow: 0 0 14px rgba(34, 211, 238, .5); }
-.brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+.brand h1 .tagline { color: var(--accent-2); }
+.brand-logo {
+  width: clamp(24px, 4.6vmin, 42px);
+  height: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.brand p { margin: 2px 0 0; font-size: clamp(9px, 1.4vmin, 11px); color: var(--muted); }
 .volume-wrap { display: flex; align-items: center; gap: 8px; }
 .vol-icon { font-size: 17px; }
-.vol-value { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.vol-value { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; font-size: clamp(11px, 1.6vmin, 13px); color: var(--muted); }
 
 input[type="range"] {
   -webkit-appearance: none;
@@ -75,7 +86,7 @@ input[type="range"] {
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   outline: none;
 }
-#volume { width: 130px; }
+#volume { width: clamp(90px, 18vw, 130px); }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 18px; height: 18px;
@@ -92,7 +103,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* ---------- 패드 영역 ---------- */
-.pad-section { display: flex; flex-direction: column; gap: 8px; }
+.pad-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, .8vh, 8px);
+}
 .pad-legend {
   display: flex;
   align-items: center;
@@ -109,11 +126,13 @@ input[type="range"]::-moz-range-thumb {
 .legend-tip { margin-left: auto; opacity: .8; }
 
 .pads {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(6, auto);
-  gap: clamp(6px, 1.2vw, 11px);
-  padding: clamp(8px, 1.5vw, 14px);
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, .9vmin, 11px);
+  padding: clamp(6px, 1.2vmin, 14px);
   background: rgba(10, 8, 22, .6);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -124,10 +143,11 @@ input[type="range"]::-moz-range-thumb {
   --pad-color-idle: #12224d;  /* 기본 어두운 파란색 */
   --pad-color: #2f9bff;       /* 터치 순간 밝은 파란색 */
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: auto; /* 칸을 가득 채우도록 유동 크기 */
   min-width: 0;
+  min-height: 0;
   border: 1px solid rgba(96, 165, 250, calc(0.12 + var(--intensity) * 0.45));
-  border-radius: 14px;
+  border-radius: clamp(8px, 1.6vmin, 14px);
   background:
     radial-gradient(circle at 28% 18%, rgba(96, 165, 250, calc(var(--intensity) * 0.3)), transparent 55%),
     linear-gradient(150deg, rgba(47, 155, 255, calc(0.14 + var(--intensity) * 0.45)), var(--pad-color-idle) 94%);
@@ -136,8 +156,8 @@ input[type="range"]::-moz-range-thumb {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 5px 3px;
+  gap: clamp(1px, .3vmin, 3px);
+  padding: clamp(2px, .6vmin, 5px) 3px;
   text-align: center;
   box-shadow: 0 4px 0 rgba(0, 0, 0, .4), inset 0 1px 0 rgba(147, 197, 253, calc(var(--intensity) * 0.8));
   transition: transform .07s ease, filter .08s ease, box-shadow .08s ease, border-color .08s ease, background .12s ease;
@@ -168,8 +188,8 @@ input[type="range"]::-moz-range-thumb {
 }
 .pad .pad-group {
   position: absolute;
-  top: 5px; left: 6px;
-  font-size: 8px;
+  top: clamp(3px, .8vmin, 5px); left: clamp(4px, .8vmin, 6px);
+  font-size: clamp(6px, 1.45vmin, 9px);
   font-weight: 800;
   opacity: .8;
   letter-spacing: -.2px;
@@ -177,13 +197,13 @@ input[type="range"]::-moz-range-thumb {
 }
 .pad .pad-key {
   position: absolute;
-  top: 5px; right: 6px;
-  font-size: 9px;
+  top: clamp(3px, .8vmin, 5px); right: clamp(4px, .8vmin, 6px);
+  font-size: clamp(7px, 1.6vmin, 10px);
   opacity: .75;
   font-weight: 800;
 }
 .pad .pad-label {
-  font-size: clamp(9px, 2.3vw, 14px);
+  font-size: clamp(9px, 2.6vmin, 15px);
   font-weight: 800;
   line-height: 1.1;
   word-break: keep-all;
@@ -192,57 +212,69 @@ input[type="range"]::-moz-range-thumb {
 .pad.active .pad-label { text-shadow: 0 0 8px #fff, 0 1px 4px rgba(0,0,0,.5); }
 .pad .pad-num {
   position: absolute;
-  bottom: 4px; left: 6px;
-  font-size: 9px;
+  bottom: clamp(2px, .7vmin, 4px); left: clamp(4px, .8vmin, 6px);
+  font-size: clamp(6px, 1.45vmin, 9px);
   opacity: .6;
   font-weight: 700;
 }
 .pad .pad-sub {
   position: absolute;
-  bottom: 4px; right: 5px;
-  font-size: 8px;
+  bottom: clamp(2px, .7vmin, 4px); right: clamp(3px, .7vmin, 5px);
+  font-size: clamp(6px, 1.45vmin, 9px);
   opacity: .75;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .pads.editing .pad { outline: 2px dashed rgba(255,255,255,.6); outline-offset: -5px; }
 
-/* ---------- 컨트롤: 모바일에서는 2열로 나누기 ---------- */
+/* ---------- 컨트롤: 화면 폭에 따라 4열/2열 ---------- */
 .controls {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: clamp(5px, 1vmin, 10px);
 }
 .control-group {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 7px;
-  padding: 10px;
+  gap: clamp(4px, .8vh, 7px);
+  padding: clamp(6px, 1.2vh, 10px);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   min-width: 0;
 }
 .group-label {
-  font-size: 10px;
+  font-size: clamp(9px, 1.4vmin, 10px);
   font-weight: 800;
   letter-spacing: 1px;
   color: var(--accent-2);
 }
-.control-group .btn { flex: 1 1 auto; min-width: 0; }
-.mini-range { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.control-group .btn { flex: 0 0 auto; min-width: 0; }
+
+/* 버튼이 많은 녹음·설정 그룹은 2열로 접어 전체 높이를 줄임 */
+.controls .control-group:nth-child(3),
+.controls .control-group:nth-child(4) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+.controls .control-group:nth-child(3) .group-label,
+.controls .control-group:nth-child(3) .status,
+.controls .control-group:nth-child(4) .group-label { grid-column: 1 / -1; }
+.mini-range { display: flex; align-items: center; gap: 6px; font-size: clamp(10px, 1.5vmin, 11px); color: var(--muted); white-space: nowrap; }
 .mini-range input { flex: 1; min-width: 40px; width: 100%; }
 .mini-range b { min-width: 24px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
-.status { font-size: 11px; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.status { font-size: clamp(10px, 1.5vmin, 11px); color: var(--accent-2); font-variant-numeric: tabular-nums; }
 
 .btn {
   border: 1px solid var(--line);
   background: var(--panel-2);
   color: var(--text);
   border-radius: 10px;
-  padding: 9px 10px;
-  font-size: 13px;
+  padding: clamp(6px, 1.1vh, 9px) 10px;
+  font-size: clamp(11px, 1.6vmin, 13px);
   font-weight: 600;
   white-space: nowrap;
   transition: transform .08s, filter .15s, background .15s;
@@ -277,11 +309,12 @@ select, input[type="text"], input[type="number"], input[type="file"] {
 }
 
 .foot {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: clamp(9px, 1.4vmin, 10px);
   color: var(--muted);
   padding: 0 4px;
 }
@@ -346,37 +379,32 @@ kbd {
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- 화면 크기 대응: 레이아웃은 고정, 글씨만 회전·정렬 ---------- */
-/* 가로 방향의 작은 화면에서는 패드·버튼의 위치/크기/순서는 그대로 두고 라벨 글씨만 90° 회전 */
-html.text-rotated .pad-label {
-  display: inline-block;
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1;
-  text-align: center;
-  transform: rotate(90deg);
-  transform-origin: center;
-}
-html.text-rotated .pad-group,
-html.text-rotated .pad-key,
-html.text-rotated .pad-num,
-html.text-rotated .pad-sub { text-align: center; }
+/* ---------- 반응형: 화면 폭·높이에 맞춰 배치와 크기 조정 ---------- */
 
-/* ---------- 화면 크기에 따른 텍스트 조정 (패드·버튼의 크기와 위치는 변경 없음) ---------- */
-@media (max-width: 700px) {
-  .brand { width: 100%; }
-  .volume-wrap { width: 100%; }
-  #volume { flex: 1; width: auto; }
-  .legend-tip { width: 100%; margin-left: 0; }
+/* 스마트폰 세로 · 작은 태블릿: 상단바 한 줄, 컨트롤 2열 */
+@media (max-width: 720px) {
+  .topbar { flex-wrap: nowrap; }
+  .brand .tagline, .brand p { display: none; }
+  .volume-wrap { flex: 0 0 auto; }
+  #volume { width: clamp(70px, 22vw, 120px); }
+  .legend-tip { display: none; }
   .foot { display: none; }
+
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 380px) {
-  .pad-group { font-size: 7px; }
-  .pad-key { font-size: 8px; }
-  .pad-label { font-size: 9px; }
-  .pad-num, .pad-sub { font-size: 7px; }
-  .group-label, .mini-range, .btn, .status { font-size: 10px; }
+/* 낮은 화면(스마트폰 세로/가로 등): 헤더·컨트롤을 압축해 패드 공간 확보 */
+@media (max-height: 700px) {
+  .brand p, .brand .tagline, .pad-legend, .foot { display: none; }
+  .controls .control-group { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .controls .control-group .group-label { flex: 0 0 100%; }
+  .controls .control-group .status { flex: 0 0 100%; }
+  .controls .control-group .btn { flex: 1 1 40%; padding: 5px 7px; font-size: 11px; }
+  .mini-range { flex: 1 1 100%; }
+}
+
+/* 아주 낮은 가로 화면: 패드 위의 보조 표시를 숨겨 이름이 잘 보이도록 */
+@media (max-height: 480px) {
+  .pad .pad-group, .pad .pad-num { display: none; }
+  .pad .pad-label { font-size: clamp(9px, 2vmin, 13px); }
 }
